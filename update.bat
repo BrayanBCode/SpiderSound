@@ -115,7 +115,7 @@ if exist "%~1\" (
     exit /b 1
 )
 if not exist "%~1" (
-    call :fail "falta %~1. Copiá %~2 a %~1 y completalo, ver la guía: https://spidersound.netlify.app/autoalojar"
+    call :fail "falta %~1. Copiá %~2 a %~1 y completalo, ver la guía: https://spidersound.itsabsolutecorp.com/autoalojar"
     exit /b 1
 )
 exit /b 0

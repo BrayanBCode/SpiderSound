@@ -22,7 +22,7 @@ for f in .env application.yml; do
         echo "    cp $example $f   (y completalo)"
         fail "$f es una carpeta, no un archivo"
     fi
-    [ -f "$f" ] || fail "falta $f. Copiá $example a $f y completalo (ver la guía: https://spidersound.netlify.app/autoalojar)"
+    [ -f "$f" ] || fail "falta $f. Copiá $example a $f y completalo (ver la guía: https://spidersound.itsabsolutecorp.com/autoalojar)"
 done
 
 # config/config.yml (desde v3.6.0) no es obligatorio: sin él, el bot usa los valores viejos del .env

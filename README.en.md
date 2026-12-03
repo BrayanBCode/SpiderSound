@@ -8,7 +8,7 @@
 
 **Araña Sound** is a Discord music bot built with **Bun**, **discord.js 14**, **moonlink.js 5** and **Lavalink 4**, all in Docker. It plays from YouTube and Spotify, with an interactive queue and button controls, and it's meant to be **self-hosted**: you run your own copy.
 
-🌐 **Website:** [spidersound.netlify.app/en](https://spidersound.netlify.app/en): command list and a [step-by-step self-hosting guide](https://spidersound.netlify.app/en/self-host) with screenshots.
+🌐 **Website:** [spidersound.itsabsolutecorp.com/en](https://spidersound.itsabsolutecorp.com/en): command list and a [step-by-step self-hosting guide](https://spidersound.itsabsolutecorp.com/en/self-host) with screenshots.
 
 > [!NOTE]
 > The project is active again. The work plan is in [`docs/ROADMAP.md`](docs/ROADMAP.md) (in Spanish).
@@ -66,7 +66,7 @@ Commands that control playback only work if you're in the same voice channel as 
 
 Requirements: **Docker** with Docker Compose. The bot runs on **Bun** inside its container: nothing else to install.
 
-> For a guided walkthrough with screenshots, see the [self-hosting guide](https://spidersound.netlify.app/en/self-host). This section is the short version.
+> For a guided walkthrough with screenshots, see the [self-hosting guide](https://spidersound.itsabsolutecorp.com/en/self-host). This section is the short version.
 
 ### Before you start: your app in the Developer Portal
 
@@ -100,7 +100,7 @@ cd SpiderSound
    - In `application.yml`: the same passwords in `server.password` and `plugins.youtube.remoteCipher.password`, and (optional) the Client ID/Secret of a Spotify app.
    - YouTube plugin: `lavalink.youtubePluginChannel` in `config/config.yml` picks which version Lavalink downloads at startup: `release` (latest stable) or `dev` (latest snapshot). Empty uses the version pinned in `application.yml`. The version in use shows up in `docker compose logs lavalink` (`[YouTubePlugin]` lines). If your `application.yml` predates this setting, copy the YouTube plugin line (with `${YOUTUBE_PLUGIN_VERSION:...}`) and its `snapshot` from `application.example.yml`.
 
-   The example files' comments are in Spanish; the [guide](https://spidersound.netlify.app/en/self-host) explains each value in English.
+   The example files' comments are in Spanish; the [guide](https://spidersound.itsabsolutecorp.com/en/self-host) explains each value in English.
 
 2. **Start it**
 
@@ -171,6 +171,12 @@ The icons are in [`assets/emojis/`](assets/emojis). The IDs in [`src/core/button
 
 > [!WARNING]
 > Never commit `.env` or `application.yml`: they hold tokens and passwords. They're already in `.gitignore`.
+
+---
+
+## 🤝 Sponsor
+
+The public bot runs 24/7 thanks to [**Absolute Corp**](https://itsabsolutecorp.com), which provides our hosting.
 
 ---
 

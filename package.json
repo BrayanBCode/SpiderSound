@@ -18,7 +18,7 @@
   "bugs": {
     "url": "https://github.com/BrayanBCode/SpiderSound/issues"
   },
-  "homepage": "https://spidersound.netlify.app/",
+  "homepage": "https://spidersound.itsabsolutecorp.com/",
   "description": "Araña Sound: bot de música para Discord en español con YouTube y Spotify, reproductor con botones, favoritos y playlists. Bun + discord.js + Lavalink, autoalojable con Docker.",
   "dependencies": {
     "discord.js": "^14.28.1",

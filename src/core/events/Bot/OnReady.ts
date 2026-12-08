@@ -1,6 +1,7 @@
 import { Client, EmbedBuilder } from "discord.js";
 import { config } from "../../config.js";
 import { initDevNotifier, notifyDev } from "../../client/devNotifier.js";
+import { DiscordTransport } from "../../client/discordLogs.js";
 import { updatePresence } from "../../client/presence.js";
 import { DEvent } from "../../classes/events/DEvent.js"
 import logger from "../../client/logger.js";
@@ -18,6 +19,8 @@ export default class Ready extends DEvent<'clientReady'> {
         logger.info(`[Servidores] En ${client.guilds.cache.size} servidores (este shard): ${client.guilds.cache.map(g => g.name).join(", ")}`);
 
         initDevNotifier(client);
+        // Desde acá los warn y error también llegan a #notificaciones-bot
+        logger.add(new DiscordTransport());
         await updatePresence(client);
         BClient.music.init(config.discord.clientId);
 

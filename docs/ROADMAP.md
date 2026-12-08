@@ -32,7 +32,7 @@ Para probar en local, usar un **bot de pruebas** con su propio token. Prender el
 **Objetivo:** que alguien sin experiencia pueda levantar su propio Araña Sound. Es lo que sí controlamos, y lo que promociona la web.
 
 - [ ] **Ver los logs de producción desde Discord** (planeado 2026-12-08, va antes que el instalador): desde esta PC no hay acceso al servidor de Absolute Corp, y hoy cada error obliga a pedirle los logs al socio. Dos PRs:
-  - **A. Avisos de `warn` y `error` a `#notificaciones-bot`:** un transporte de winston (nivel `warn`) que manda por `notifyDev`. Junta los avisos de ~30 s en un solo embed (hay ~56 `logger.warn/error`: uno por mensaje llenaría el canal y pegaría en los límites de Discord). Ignora los `[Notificaciones]` (si no, un aviso que falla se reenvía en bucle) y no repite lo que ya avisa `notifyError` (excepciones y promesas sin manejar).
+  - ✅ **A. Avisos de `warn` y `error` a `#notificaciones-bot`** (hecho 2026-12-08, `src/core/client/discordLogs.ts`; también ignora `Node error:`, que ya avisa `nodeError`): un transporte de winston (nivel `warn`) que manda por `notifyDev`. Junta los avisos de ~30 s en un solo embed (hay ~56 `logger.warn/error`: uno por mensaje llenaría el canal y pegaría en los límites de Discord). Ignora los `[Notificaciones]` (si no, un aviso que falla se reenvía en bucle) y no repite lo que ya avisa `notifyError` (excepciones y promesas sin manejar).
   - **B. Comando `/dev`** con `logs [cantidad] [nivel]` (últimas líneas de `combined.log` o `error.log`; si es largo, como archivo adjunto) y `estado` (versión, tiempo prendido, memoria, servidores, reproductores y Lavalink). Slash registrado **solo en el servidor de `devGuildId`**, oculto salvo para administradores y además filtrado por `ownerId`. Respuesta **visible en el canal** (decidido 2026-12-08), así que usarlo en `#notificaciones-bot`, que es privado. Antes de mandar se tapan el token y las contraseñas.
   - Descartado: comandos con prefijo. En un servidor necesitan el intent privilegiado Message Content, que en un bot verificado Discord tiene que aprobar. Fuera de alcance: los logs de Lavalink (el bot necesitaría el socket de Docker, que es root en el servidor).
 - [ ] **Instalador** que haga el proceso por la persona (pedido 2026-11-29). Hoy la guía da miedo: hay que editar archivos de configuración y buscar en los logs de Lavalink el código para iniciar sesión con Google y después el refresh token de YouTube. El instalador debería:
@@ -51,6 +51,13 @@ Para probar en local, usar un **bot de pruebas** con su propio token. Prender el
 
 - [ ] Fase 2 del CI: tests del parche de moonlink y de regresión.
 - [ ] Dependabot para las GitHub Actions.
+- [ ] **Refactors a POO** (revisado 2026-12-08): el proyecto se pensó en POO, pero quedó estado suelto en algunos archivos, fuera de una clase. Los programa el dueño, para aprender. Uno por rama (`refactor/...` desde `Development`), después de la parte A de los logs. En orden:
+  1. **`InactivityManager`** (`src/core/events/Bot/voiceStateUpdate.ts`): hoy es un `Map` suelto con `startInactivityTimer` y `clearInactivityTimer` exportadas fuera de la clase. Pasa a ser una clase con el `Map` privado y métodos `start()` y `clear()`, con una instancia en `BClient` (`client.inactivity`).
+  2. **`DevNotifier`** (`src/core/client/devNotifier.ts`): hoy `let client` y `let channelId` sueltos, y `initDevNotifier` solo para llenarlos. Pasa a ser una clase que recibe el cliente en el constructor, con una instancia en `BClient` (`client.notifier.send(...)`).
+  3. **`failedNodes`** (`src/core/events/Music/NodeReady.ts`): el `Set` y `markNodeError` sueltos, y otro evento (`nodeError`) entra a ese estado. Que lo guarde `BClient` o un campo estático.
+  4. **`startingPlayback`** (`src/core/strategy/PlaybackStrategy.ts`): el `Set` está fuera de la clase que lo usa; pasa a `private static` dentro de `PlaybackStrategy`.
+  5. Opcionales: la caché de idiomas (`src/i18n/index.ts`) en una clase chica, y `uncaughtException`/`unhandledRejection` (`src/core/events/error/`) como clases, igual que los demás eventos, en vez de objetos `{ name, execute }`.
+  - No se tocan las funciones sin estado (`timing.ts`, `utils/`, `errorText`, `databaseUrl`) ni las de `music/player.ts`, que reciben el `Player` de moonlink: esa clase es de la librería y no se le pueden agregar métodos.
 
 ---
 

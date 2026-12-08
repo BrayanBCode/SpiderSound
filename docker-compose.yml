@@ -33,6 +33,17 @@ services:
         restart: always
         logging: *logging
 
+    # Un volumen nuevo nace con dueño root y Lavalink corre como el usuario lavalink (322): sin esto no podría bajar los plugins.
+    # Usa la misma imagen de Lavalink (no baja otra), corre una vez y termina
+    lavalink-plugins-permisos:
+        image: ghcr.io/lavalink-devs/lavalink:4
+        user: root
+        entrypoint: ['chown', '322:322', '/opt/Lavalink/plugins']
+        volumes:
+            - lavalink-plugins:/opt/Lavalink/plugins
+        restart: 'no'
+        logging: *logging
+
     lavalink:
         image: ghcr.io/lavalink-devs/lavalink:4
         # Antes de arrancar Lavalink elige la versión del plugin de YouTube (ver lavalink-entrypoint.sh)
@@ -50,10 +61,17 @@ services:
             - ./lavalink-entrypoint.sh:/opt/Lavalink/lavalink-entrypoint.sh:ro
             # La carpeta y no el archivo: si falta, Docker crea una carpeta vacía (inofensivo) en vez de una carpeta con el nombre del archivo
             - ./config:/opt/Lavalink/config:ro
-            - ./plugins:/opt/Lavalink/plugins
+            # Volumen de Docker y no una carpeta de la PC: en Windows (sobre todo dentro de OneDrive) Lavalink no podía
+            # borrar el jar viejo al cambiar de versión y quedaba reiniciándose. Los jars se bajan solos, no hay nada que guardar
+            - lavalink-plugins:/opt/Lavalink/plugins
         depends_on:
-            - yt-cipher
-            - spotify-tokener
+            yt-cipher:
+                condition: service_started
+            spotify-tokener:
+                condition: service_started
+            # Espera a que termine el chown, no solo a que arranque
+            lavalink-plugins-permisos:
+                condition: service_completed_successfully
         # Listo cuando su API responde (sin contraseña contesta 401: alcanza para saber que está arriba).
         # Al arrancar baja el plugin de YouTube y carga los demás: puede tardar
         healthcheck:
@@ -94,3 +112,6 @@ services:
         cpus: 0.5
         restart: always
         logging: *logging
+
+volumes:
+    lavalink-plugins:

@@ -1,4 +1,4 @@
-import { APIChannel, ChannelType, Client, EmbedBuilder, OverwriteType, PermissionFlagsBits, Routes } from "discord.js";
+import { APIChannel, APITextChannel, ChannelType, Client, EmbedBuilder, OverwriteType, PermissionFlagsBits, Routes } from "discord.js";
 import { config } from "../config.js";
 import logger from "./logger.js";
 import { createCooldown } from "../../utils/tools.js";
@@ -32,15 +32,25 @@ function privateOverwrites(c: Client, guildId: string) {
     return overwrites;
 }
 
+/** Los permisos obligatorios (bot, dueño, @everyone) pisan a los que tengan el mismo ID; los demás quedan como estaban */
+export function mergeOverwrites<A extends { id: string }, B extends { id: string }>(current: A[], required: B[]): (A | B)[] {
+    const ids = new Set(required.map(o => o.id));
+    return [...current.filter(o => !ids.has(o.id)), ...required];
+}
+
 /** Busca el canal de avisos en el servidor del dev o lo crea (hace falta el permiso Gestionar canales). Siempre lo deja privado */
 async function resolveChannel(c: Client, guildId: string): Promise<string | undefined> {
     try {
         const permission_overwrites = privateOverwrites(c, guildId);
         const channels = await c.rest.get(Routes.guildChannels(guildId)) as APIChannel[];
-        const existing = channels.find(ch => ch.type === ChannelType.GuildText && ch.name === CHANNEL_NAME);
+        const existing = channels.find(ch => ch.type === ChannelType.GuildText && ch.name === CHANNEL_NAME) as APITextChannel | undefined;
         if (existing) {
-            // Por si se creó antes de que fuera privado o alguien le cambió los permisos
-            await c.rest.patch(Routes.channel(existing.id), { body: { permission_overwrites } });
+            // Asegura que siga privado sin borrar los permisos que alguien sumó a mano (ej. un socio que también ve los avisos)
+            const current = existing.permission_overwrites ?? [];
+            const merged = mergeOverwrites(current, permission_overwrites);
+            await c.rest.patch(Routes.channel(existing.id), { body: { permission_overwrites: merged } });
+            const kept = merged.length - permission_overwrites.length;
+            if (kept > 0) logger.info(`[Notificaciones] #${CHANNEL_NAME}: se conservan ${kept} permiso(s) agregados a mano`);
             return existing.id;
         }
 

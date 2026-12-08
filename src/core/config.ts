@@ -113,9 +113,12 @@ function readConfigFile(path = CONFIG_PATH): string | undefined {
 
 const fileText = readConfigFile();
 
+// Pueden venir del .env o del docker-compose (lavalinkHost=lavalink): se nombran sin suponer de dónde
+const overriddenBy = Object.keys(ENV_KEYS).filter(k => process.env[k]);
+
 /** De dónde salió la configuración, para el log de arranque (este módulo no usa el logger para no depender de él) */
 export const configSource = fileText === undefined
     ? `sin ${CONFIG_PATH}: se usa lo que haya en el .env (copiá config/config.example.yml a ${CONFIG_PATH})`
-    : `${CONFIG_PATH}${Object.keys(ENV_KEYS).some(k => process.env[k]) ? " (con valores del .env que lo pisan)" : ""}`;
+    : `${CONFIG_PATH}${overriddenBy.length ? ` (pisado por variables de entorno: ${overriddenBy.join(", ")})` : ""}`;
 
 export const config = parseConfig(fileText);

@@ -23,7 +23,8 @@
   "dependencies": {
     "discord.js": "^14.28.1",
     "moonlink.js": "^5.2.0",
-    "winston": "^3.19.0"
+    "winston": "^3.19.0",
+    "winston-transport": "^4.9.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

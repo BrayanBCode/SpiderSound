@@ -13,7 +13,7 @@ discord:
   # En cada uno el bot crea #notificaciones-bot, avisa arranques, servidores nuevos, errores, warn y caídas
   # de Lavalink, y registra /dev (logs y estado). El canal queda privado (solo ownerId y administradores;
   # otros roles se agregan a mano y se conservan). Necesita Gestionar canales. Vacío = sin avisos ni /dev.
-  devGuildId: ""
+  devGuildId: []
   # Otros usuarios que pueden usar /dev además de ownerId (socios, colaboradores). Ej.: ["111", "222"]
   devIds: []
 

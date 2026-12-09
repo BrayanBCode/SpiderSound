@@ -111,7 +111,7 @@ cd SpiderSound
 
    Si el bot corre en más de una PC (por turnos), los favoritos pueden vivir en una base compartida: ver [Base de datos compartida](#base-de-datos-compartida-opcional).
 
-   Opcional: con `discord.devGuildId` en `config/config.yml` (ID de tu servidor), el bot crea ahí `#notificaciones-bot` y avisa arranques, servidores nuevos o perdidos, errores no controlados y caídas de Lavalink. El canal es privado: solo lo ven el dueño del bot (`discord.ownerId`) y los administradores. Necesita el permiso Gestionar canales.
+   Opcional: con `discord.devGuildId` en `config/config.yml` (ID de tu servidor, o una lista de varios), el bot crea ahí `#notificaciones-bot` y avisa arranques, servidores nuevos o perdidos, errores, advertencias y caídas de Lavalink. También registra `/dev` (`logs` y `estado`) solo en esos servidores, para el dueño (`discord.ownerId`) y los usuarios de `discord.devIds`. El canal es privado: solo lo ven el dueño del bot y los administradores (otros roles se agregan a mano). Necesita el permiso Gestionar canales.
 
 ### Base de datos compartida (opcional)
 

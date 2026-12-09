@@ -1,4 +1,4 @@
-import { AttachmentBuilder, ChatInputCommandInteraction, InteractionContextType, MessageFlags, PermissionFlagsBits } from "discord.js";
+import { AttachmentBuilder, ChatInputCommandInteraction, InteractionContextType, MessageFlags } from "discord.js";
 import { SlashCommand } from "../../../core/classes/SlashCommand.js";
 import { BClient } from "../../../core/client/BClient.js";
 import logger from "../../../core/client/logger.js";
@@ -8,7 +8,7 @@ import { isLeavingSoon } from "../../../core/events/Bot/voiceStateUpdate.js";
 import { EmptyEmbed } from "../../../utils/messages.js";
 import pkg from "../../../../package.json" with { type: "json" };
 
-// Solo se registra en el servidor de discord.devGuildId (ver slashCommandHandler) y solo lo usa discord.ownerId.
+// Solo se registra en los servidores de discord.devGuildId (ver slashCommandHandler) y solo lo usan ownerId y devIds.
 // La respuesta es visible en el canal (decidido 2026-12-08): usarlo en #notificaciones-bot, que es privado.
 
 const LOG_FILES = { todos: "logs/combined.log", error: "logs/error.log" } as const;
@@ -95,12 +95,14 @@ async function status(client: BClient, inter: ChatInputCommandInteraction<"cache
 
 export default new SlashCommand()
     .setName("dev")
-    .setDescription("Herramientas del dueño del bot")
+    .setDescription("Herramientas de los desarrolladores del bot")
     .setCategory("Dev")
     .setExecute(async (client, inter) => {
-        if (inter.user.id !== config.discord.ownerId || inter.guildId !== config.discord.devGuildId) {
-            logger.warn(`[/dev] Intento de ${inter.user.username} (${inter.user.id}) en ${inter.guildId}: no es el dueño o no es el servidor del dev`);
-            return inter.reply({ content: "Este comando es solo para el dueño del bot.", flags: MessageFlags.Ephemeral });
+        const { ownerId, devIds, devGuildIds } = config.discord;
+        const isDev = inter.user.id === ownerId || devIds.includes(inter.user.id);
+        if (!isDev || !devGuildIds.includes(inter.guildId)) {
+            logger.warn(`[/dev] Intento de ${inter.user.username} (${inter.user.id}) en ${inter.guildId}: no es dev o no es un servidor del dev`);
+            return inter.reply({ content: "Este comando es solo para los desarrolladores del bot.", flags: MessageFlags.Ephemeral });
         }
 
         const sub = inter.options.getSubcommand();
@@ -108,8 +110,8 @@ export default new SlashCommand()
         if (sub === "logs") return logs(inter);
         return status(client, inter);
     })
-    // Oculto para quien no sea administrador; además se filtra por ownerId al ejecutar
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    // Visible para todos en los servidores del dev (los socios pueden no ser administradores):
+    // lo que lo protege es el filtro por ownerId y devIds al ejecutar
     .setContexts(InteractionContextType.Guild)
     .addSubcommand(sub => sub
         .setName("logs")

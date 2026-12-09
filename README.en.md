@@ -116,7 +116,7 @@ cd SpiderSound
 
    If the bot runs on more than one PC (taking turns), favorites can live in a shared database: see [Shared database](#shared-database-optional).
 
-   Optional: with `discord.devGuildId` in `config/config.yml` (your server's ID), the bot creates `#notificaciones-bot` there and reports startups, servers joined or left, unhandled errors and Lavalink outages. The channel is private: only the bot owner (`discord.ownerId`) and administrators see it. It needs the Manage Channels permission. These notices and the logs are in Spanish for now.
+   Optional: with `discord.devGuildId` in `config/config.yml` (your server's ID, or a list of several), the bot creates `#notificaciones-bot` there and reports startups, servers joined or left, errors, warnings and Lavalink outages. It also registers `/dev` (`logs` and `estado`) only in those servers, for the owner (`discord.ownerId`) and the users in `discord.devIds`. The channel is private: only the bot owner and administrators see it (other roles can be added by hand). It needs the Manage Channels permission. These notices and the logs are in Spanish for now.
 
 ### Shared database (optional)
 

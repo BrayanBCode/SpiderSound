@@ -52,13 +52,15 @@ export async function registerSlashCommands(client: BClient) {
     );
     logger.info(`[SlashCommands] ${commandsArray.length} comandos registrados en Discord: ${commandsArray.map(c => c.name).join(", ")}`);
 
-    const devGuildId = config.discord.devGuildId;
-    if (!devGuildId) return logger.info("[SlashCommands] Sin discord.devGuildId: /dev no se registra");
-    try {
-        await rest.put(Routes.applicationGuildCommands(config.discord.clientId, devGuildId), { body: devCommands });
-        logger.info(`[SlashCommands] ${devCommands.length} comandos del dev registrados en su servidor: ${devCommands.map(c => c.name).join(", ")}`);
-    } catch (err) {
-        logger.warn(`[SlashCommands] No se pudieron registrar los comandos del dev en ${devGuildId}: ${err}`);
+    const devGuildIds = config.discord.devGuildIds;
+    if (!devGuildIds.length) return logger.info("[SlashCommands] Sin discord.devGuildId: /dev no se registra");
+    for (const devGuildId of devGuildIds) {
+        try {
+            await rest.put(Routes.applicationGuildCommands(config.discord.clientId, devGuildId), { body: devCommands });
+            logger.info(`[SlashCommands] ${devCommands.length} comandos del dev registrados en ${devGuildId}: ${devCommands.map(c => c.name).join(", ")}`);
+        } catch (err) {
+            logger.warn(`[SlashCommands] No se pudieron registrar los comandos del dev en ${devGuildId} (¿el bot está en ese servidor?): ${err}`);
+        }
     }
 
 }

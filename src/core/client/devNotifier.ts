@@ -10,13 +10,14 @@ const CHANNEL_NAME = "notificaciones-bot";
 const CHANNEL_TOPIC = "Avisos automáticos de Araña Sound: arranques, servidores nuevos, errores y Lavalink.";
 
 let client: Client | undefined;
-let channelId: Promise<string | undefined> | undefined;
+/** Canal de avisos de cada servidor del dev (guildId → id del canal), buscado o creado la primera vez */
+const channelIds = new Map<string, Promise<string | undefined>>();
 const allow = createCooldown(60_000);
 
 /** Se llama al arrancar el shard; sin DEV_GUILD_ID los avisos quedan apagados */
 export function initDevNotifier(c: Client) {
     client = c;
-    if (!config.discord.devGuildId) logger.info("[Notificaciones] Sin discord.devGuildId en config/config.yml: no se mandan avisos al servidor del dev");
+    if (!config.discord.devGuildIds.length) logger.info("[Notificaciones] Sin discord.devGuildId en config/config.yml: no se mandan avisos al servidor del dev");
 }
 
 /** Canal privado: oculto para @everyone; lo ven el dueño del bot (ownerID) y el bot. Los administradores lo ven igual (Discord) */
@@ -62,31 +63,35 @@ async function resolveChannel(c: Client, guildId: string): Promise<string | unde
         return created.id;
     } catch (err) {
         logger.warn(`[Notificaciones] No se pudo usar o crear #${CHANNEL_NAME} en ${guildId} (¿el bot tiene Gestionar canales?): ${err}`);
-        channelId = undefined; // se reintenta en el próximo aviso
+        channelIds.delete(guildId); // se reintenta en el próximo aviso
         return undefined;
     }
 }
 
 /**
- * Manda un aviso al canal del dev. Con `key`, el mismo aviso no se repite antes de un minuto
+ * Manda un aviso al canal de cada servidor del dev. Con `key`, el mismo aviso no se repite antes de un minuto
  * (para que un error en bucle no llene el canal). Nunca lanza: si falla, solo queda en el log.
  */
 export async function notifyDev(embed: EmbedBuilder, key?: string): Promise<void> {
-    const guildId = config.discord.devGuildId;
-    if (!client || !guildId || !client.isReady()) return;
+    const guildIds = config.discord.devGuildIds;
+    if (!client || !guildIds.length || !client.isReady()) return;
     if (key && !allow(key)) return;
-
-    channelId ??= resolveChannel(client, guildId);
-    const id = await channelId;
-    if (!id) return;
 
     const shard = client.shard?.ids[0];
     if (shard !== undefined) embed.setFooter({ text: `Shard ${shard}` });
     embed.setTimestamp();
+    const body = { embeds: [embed.toJSON()] };
 
-    await client.rest.post(Routes.channelMessages(id), { body: { embeds: [embed.toJSON()] } })
-        .catch(err => {
-            channelId = undefined; // por si borraron el canal: el próximo aviso lo busca o lo crea de nuevo
-            logger.warn(`[Notificaciones] No se pudo mandar el aviso "${embed.data.title}": ${err}`);
-        });
+    await Promise.all(guildIds.map(async guildId => {
+        const c = client!;
+        if (!channelIds.has(guildId)) channelIds.set(guildId, resolveChannel(c, guildId));
+        const id = await channelIds.get(guildId);
+        if (!id) return;
+
+        await c.rest.post(Routes.channelMessages(id), { body })
+            .catch(err => {
+                channelIds.delete(guildId); // por si borraron el canal: el próximo aviso lo busca o lo crea de nuevo
+                logger.warn(`[Notificaciones] No se pudo mandar el aviso "${embed.data.title}" a ${guildId}: ${err}`);
+            });
+    }));
 }

@@ -41,12 +41,24 @@ export async function registerSlashCommands(client: BClient) {
     }
     const rest = new REST().setToken(process.env.token as string);
 
-    const commandsArray = Array.from(client.slashCommands.values()).map(cmd => cmd.toJSON());
+    // Los de la categoría Dev (/dev) nunca van globales: solo al servidor del dev, si hay uno configurado
+    const all = Array.from(client.slashCommands.values());
+    const commandsArray = all.filter(cmd => cmd.getCategory !== "Dev").map(cmd => cmd.toJSON());
+    const devCommands = all.filter(cmd => cmd.getCategory === "Dev").map(cmd => cmd.toJSON());
 
     await rest.put(
         Routes.applicationCommands(config.discord.clientId),
         { body: commandsArray }
     );
     logger.info(`[SlashCommands] ${commandsArray.length} comandos registrados en Discord: ${commandsArray.map(c => c.name).join(", ")}`);
+
+    const devGuildId = config.discord.devGuildId;
+    if (!devGuildId) return logger.info("[SlashCommands] Sin discord.devGuildId: /dev no se registra");
+    try {
+        await rest.put(Routes.applicationGuildCommands(config.discord.clientId, devGuildId), { body: devCommands });
+        logger.info(`[SlashCommands] ${devCommands.length} comandos del dev registrados en su servidor: ${devCommands.map(c => c.name).join(", ")}`);
+    } catch (err) {
+        logger.warn(`[SlashCommands] No se pudieron registrar los comandos del dev en ${devGuildId}: ${err}`);
+    }
 
 }

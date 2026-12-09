@@ -114,6 +114,9 @@ export function startInactivityTimer(client: BClient, guildId: string, reason: s
     logger.debug(`[InactivityTimer] Timer de ${delayMs / 1000}s iniciado en ${guildName} (${reason})`);
 }
 
+/** Si el bot está por irse de ese servidor por inactividad (lo usa /dev estado) */
+export const isLeavingSoon = (guildId: string) => InactivityManager.has(guildId);
+
 export function clearInactivityTimer(guildId: string, reason: string) {
     const timeout = InactivityManager.get(guildId);
     if (!timeout) return;

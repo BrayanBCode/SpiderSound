@@ -11,10 +11,12 @@ export interface Config {
     discord: {
         /** Application ID del Developer Portal: registra los comandos y conecta Lavalink */
         clientId: string;
-        /** Dueño del bot: ve el canal de avisos */
+        /** Dueño del bot: ve el canal de avisos y usa /dev */
         ownerId: string;
-        /** Servidor donde va #notificaciones-bot. Vacío = sin avisos */
-        devGuildId: string;
+        /** Servidores donde va #notificaciones-bot y se registra /dev (en el archivo: devGuildId). Vacío = sin avisos */
+        devGuildIds: string[];
+        /** Usuarios que pueden usar /dev además de ownerId (socios, colaboradores) */
+        devIds: string[];
     };
     lavalink: {
         host: string;
@@ -42,6 +44,12 @@ const str = (value: unknown, key: string): string => {
         return String(value);
     }
     throw new Error(`[Config] ${key} tiene que ser un texto (está como ${typeof value})`);
+};
+
+/** Uno o varios IDs: una lista de YAML, un texto suelto (compatibilidad) o separados por comas (variable de entorno) */
+const ids = (value: unknown, key: string): string[] => {
+    const list = Array.isArray(value) ? value.map((v, i) => str(v, `${key}[${i}]`)) : str(value, key).split(",");
+    return [...new Set(list.map(id => id.trim()).filter(Boolean))];
 };
 
 const port = (value: unknown): number => {
@@ -91,7 +99,8 @@ export function parseConfig(fileText: string | undefined, env: Record<string, st
         discord: {
             clientId: str(discord.clientId, "discord.clientId"),
             ownerId: str(discord.ownerId, "discord.ownerId"),
-            devGuildId: str(discord.devGuildId, "discord.devGuildId"),
+            devGuildIds: ids(discord.devGuildId, "discord.devGuildId"),
+            devIds: ids(discord.devIds, "discord.devIds"),
         },
         lavalink: {
             host: str(lavalink.host, "lavalink.host") || "localhost",

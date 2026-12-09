@@ -8,11 +8,14 @@ discord:
   clientId: ""
   # Tu ID de usuario de Discord (clic derecho en tu nombre → Copiar ID, con el modo desarrollador activado)
   ownerId: ""
-  # Servidor del desarrollador (clic derecho en el servidor → Copiar ID).
-  # El bot crea ahí #notificaciones-bot y avisa arranques, servidores nuevos, errores y caídas de Lavalink.
-  # El canal queda privado (solo ownerId y administradores). Necesita Gestionar canales en ese servidor.
-  # Vacío = sin avisos.
+  # Servidores del desarrollador (clic derecho en el servidor → Copiar ID). Uno o varios:
+  #   devGuildId: "123"   o   devGuildId: ["123", "456"]
+  # En cada uno el bot crea #notificaciones-bot, avisa arranques, servidores nuevos, errores, warn y caídas
+  # de Lavalink, y registra /dev (logs y estado). El canal queda privado (solo ownerId y administradores;
+  # otros roles se agregan a mano y se conservan). Necesita Gestionar canales. Vacío = sin avisos ni /dev.
   devGuildId: ""
+  # Otros usuarios que pueden usar /dev además de ownerId (socios, colaboradores). Ej.: ["111", "222"]
+  devIds: []
 
 lavalink:
   # Dentro de Docker el host lo fija docker-compose ("lavalink"); localhost sirve para correr el bot fuera de Docker

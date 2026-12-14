@@ -161,10 +161,6 @@ Con [Bun](https://bun.sh) 1.4+ instalado: `bun install`, levantar solo Lavalink 
 
 YouTube pide iniciar sesión para reproducir. Con `refreshToken: ""` y `skipInitialization: false` en `application.yml`, al arrancar Lavalink muestra en `docker compose logs lavalink` un código para `https://www.google.com/device`. Autorizá con una **cuenta secundaria** (no la principal), copiá el refresh token que aparece en el log a `application.yml` y poné `skipInitialization: true`.
 
-### Emojis de los botones
-
-Los íconos están en [`assets/emojis/`](assets/emojis). Los IDs de [`src/core/buttons/emojis.ts`](src/core/buttons/emojis.ts) son los de la app original: si usás tu propio bot, subí esos PNG en *Developer Portal → tu app → Emojis* y reemplazá los IDs.
-
 > [!WARNING]
 > Nunca subas `.env` ni `application.yml`: tienen tokens y contraseñas. Ya están en `.gitignore`.
 

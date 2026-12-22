@@ -5,7 +5,9 @@ import { PlaybackStrategy } from "../../../core/strategy/PlaybackStrategy.js"
 
 
 
-class Play extends PlaybackStrategy { }
+class Play extends PlaybackStrategy {
+    protected override stripsYouTubeList = true
+}
 
 const play = new Play()
 
@@ -38,3 +40,7 @@ export default new SlashCommand()
             .setDescription(en.commands.search).setDescriptionLocalizations(esLocales(es.commands.search))
             .setAutocomplete(true)
             .setRequired(true))
+    .addBooleanOption(
+        o => o
+            .setName("playlist").setNameLocalizations(esLocales(es.names.load_playlist))
+            .setDescription(en.commands.loadPlaylist).setDescriptionLocalizations(esLocales(es.commands.loadPlaylist)))

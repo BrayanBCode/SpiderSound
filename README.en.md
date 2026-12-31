@@ -56,6 +56,8 @@
 | `/ping` | Shows the bot's latency in ms |
 | `/language` | Shows or changes the bot's language on the server: English or Spanish (changing it requires Manage Server) |
 
+In `/play`, `/playnext` and `/forceplay`, a YouTube video link that carries a list or radio loads only the video; set `playlist` to `True` to load the whole list.
+
 Commands that control playback only work if you're in the same voice channel as the bot.
 
 **Language.** The bot replies in English or Spanish depending on the server. If nobody picked one with `/language`, it uses the server's Discord language. Discord sets English on servers that aren't Community servers, so when the bot joins a new server it posts, in both languages, how to change it. Command names show up in each user's Discord language: with Discord in Spanish, `/favorites view` appears as `/favoritos ver` and `/language` as `/idioma`.

@@ -240,6 +240,7 @@ const en: Texts = {
 
     commands: {
         search: "Type a song or artist name, or paste a direct link.",
+        loadPlaylist: "If the YouTube link has a list or radio, load all of it (by default, only the video).",
         play: "Play or queue a song, album or playlist (search, or a YouTube or Spotify link).",
         playnext: "Add a song to play right after the current one.",
         forceplay: "Play a song right now, cutting the current one (the queue stays the same).",

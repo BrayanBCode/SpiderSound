@@ -267,10 +267,14 @@ export class BotDatabase {
         return (await sql`DELETE FROM playlists WHERE id = ${playlistId} AND user_id = ${userId}`).count > 0;
     }
 
-    /** Agrega la canción al final. `false` si ya estaba en esa playlist */
-    async addToPlaylist(playlistId: number, track: SavedTrack): Promise<boolean> {
+    // Las de canciones piden el userId: una playlist ajena se trata como si no existiera
+
+    /** Agrega la canción al final. `false` si ya estaba en esa playlist o la playlist no es del usuario */
+    async addToPlaylist(userId: string, playlistId: number, track: SavedTrack): Promise<boolean> {
         const sql = await this.db();
         return sql.begin(async tx => {
+            const [own] = await tx`SELECT 1 FROM playlists WHERE id = ${playlistId} AND user_id = ${userId}`;
+            if (!own) return false;
             const [exists] = await tx`SELECT 1 FROM playlist_tracks WHERE playlist_id = ${playlistId} AND uri = ${track.uri}`;
             if (exists) return false;
 
@@ -284,17 +288,22 @@ export class BotDatabase {
     }
 
     /** Canciones de la playlist en el orden en que se agregaron */
-    async getPlaylistTracks(playlistId: number): Promise<PlaylistTrackRow[]> {
+    async getPlaylistTracks(userId: string, playlistId: number): Promise<PlaylistTrackRow[]> {
         const sql = await this.db();
         return [...await sql`
             SELECT position, uri, title, author, duration, artwork_url AS "artworkUrl"
-            FROM playlist_tracks WHERE playlist_id = ${playlistId} ORDER BY position`];
+            FROM playlist_tracks
+            WHERE playlist_id IN (SELECT id FROM playlists WHERE id = ${playlistId} AND user_id = ${userId})
+            ORDER BY position`];
     }
 
     /** Quita una canción por su posición (las demás no se renumeran: solo importa el orden) */
-    async removeFromPlaylist(playlistId: number, position: number): Promise<boolean> {
+    async removeFromPlaylist(userId: string, playlistId: number, position: number): Promise<boolean> {
         const sql = await this.db();
-        return (await sql`DELETE FROM playlist_tracks WHERE playlist_id = ${playlistId} AND position = ${position}`).count > 0;
+        return (await sql`
+            DELETE FROM playlist_tracks
+            WHERE playlist_id IN (SELECT id FROM playlists WHERE id = ${playlistId} AND user_id = ${userId})
+              AND position = ${position}`).count > 0;
     }
 
     /** Solo para el script de migración: guarda un favorito con su fecha original */

@@ -103,10 +103,10 @@ for (const url of targets) {
 
         test("agregar mantiene el orden, no duplica y cuenta canciones", async () => {
             const { id } = (await db.createPlaylist("user-1", "Mix"))!;
-            expect(await db.addToPlaylist(id, track)).toBe(true);
-            expect(await db.addToPlaylist(id, other)).toBe(true);
-            expect(await db.addToPlaylist(id, track)).toBe(false);
-            expect((await db.getPlaylistTracks(id)).map(t => t.title)).toEqual(["Never Gonna Give You Up", "Otra"]);
+            expect(await db.addToPlaylist("user-1", id, track)).toBe(true);
+            expect(await db.addToPlaylist("user-1", id, other)).toBe(true);
+            expect(await db.addToPlaylist("user-1", id, track)).toBe(false);
+            expect((await db.getPlaylistTracks("user-1", id)).map(t => t.title)).toEqual(["Never Gonna Give You Up", "Otra"]);
             // Postgres devuelve COUNT(*) como texto: tiene que llegar como número
             expect((await db.getPlaylist("user-1", "mix"))?.trackCount).toBe(2);
         });
@@ -120,18 +120,18 @@ for (const url of targets) {
 
         test("quitar por posición y seguir agregando al final", async () => {
             const { id } = (await db.createPlaylist("user-1", "Mix"))!;
-            await db.addToPlaylist(id, track);
-            await db.addToPlaylist(id, other);
-            const [first] = await db.getPlaylistTracks(id);
-            expect(await db.removeFromPlaylist(id, first.position)).toBe(true);
-            await db.addToPlaylist(id, track);
-            expect((await db.getPlaylistTracks(id)).map(t => t.title)).toEqual(["Otra", "Never Gonna Give You Up"]);
+            await db.addToPlaylist("user-1", id, track);
+            await db.addToPlaylist("user-1", id, other);
+            const [first] = await db.getPlaylistTracks("user-1", id);
+            expect(await db.removeFromPlaylist("user-1", id, first.position)).toBe(true);
+            await db.addToPlaylist("user-1", id, track);
+            expect((await db.getPlaylistTracks("user-1", id)).map(t => t.title)).toEqual(["Otra", "Never Gonna Give You Up"]);
         });
 
         test("renombrar y borrar solo las propias; borrar se lleva las canciones", async () => {
             const mix = (await db.createPlaylist("user-1", "Mix"))!;
             await db.createPlaylist("user-1", "Rock");
-            await db.addToPlaylist(mix.id, track);
+            await db.addToPlaylist("user-1", mix.id, track);
 
             expect(await db.renamePlaylist("user-1", mix.id, "rock")).toBe(false); // nombre ocupado
             expect(await db.renamePlaylist("user-1", mix.id, "MIX")).toBe(true);   // cambiar mayúsculas de la misma
@@ -139,7 +139,18 @@ for (const url of targets) {
             expect(await db.deletePlaylist("user-2", mix.id)).toBe(false);
 
             expect(await db.deletePlaylist("user-1", mix.id)).toBe(true);
-            expect(await db.getPlaylistTracks(mix.id)).toEqual([]);
+            expect(await db.getPlaylistTracks("user-1", mix.id)).toEqual([]);
+        });
+
+        test("las canciones de una playlist ajena no se ven, agregan ni quitan", async () => {
+            const { id } = (await db.createPlaylist("user-1", "Mix"))!;
+            await db.addToPlaylist("user-1", id, track);
+            const [first] = await db.getPlaylistTracks("user-1", id);
+
+            expect(await db.getPlaylistTracks("user-2", id)).toEqual([]);
+            expect(await db.addToPlaylist("user-2", id, other)).toBe(false);
+            expect(await db.removeFromPlaylist("user-2", id, first.position)).toBe(false);
+            expect((await db.getPlaylistTracks("user-1", id)).map(t => t.title)).toEqual(["Never Gonna Give You Up"]);
         });
     });
 

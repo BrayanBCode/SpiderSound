@@ -8,5 +8,7 @@ RUN bun install --frozen-lockfile --production
 
 # Bun ejecuta TypeScript directo: no hay paso de compilación ni dist/
 COPY src ./src
+# Diseños de los botones: el bot los sube a su app al arrancar
+COPY assets/emojis ./assets/emojis
 
 CMD ["bun", "src/shards.ts"]

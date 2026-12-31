@@ -8,7 +8,6 @@ import { deleteAfterTimer, EmptyEmbed, safeDelete, replyEmbed } from "../../util
 import { replyNoPlayer, skipTrack, getRequesterInfo, seekRelative } from "../music/player.js"
 import { formatMS_HHMMSS, titleCleaner } from "../../utils/tools.js"
 import { QueuePaginator } from "../classes/music/QueuePaginator.js"
-import { PLAYER_EMOJIS } from "./emojis.js"
 import { discordRelative, loopLabel, loopMessage, nextLoopMode, remainingMs, totalDuration, youtubeCover } from "../music/timing.js"
 
 /** Espera antes de editar por un cambio, para juntar varios en una edición (y que moonlink ya haya aplicado el estado) */
@@ -326,7 +325,7 @@ export class PlayerMessage {
         return [
             new CustomButtonBuilder({
                 custom_id: "queue",
-                emoji: PLAYER_EMOJIS.queue,
+                emoji: this.client.playerEmojis.get("queue"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -339,7 +338,7 @@ export class PlayerMessage {
             ),
             new CustomButtonBuilder({
                 custom_id: "prev",
-                emoji: PLAYER_EMOJIS.prev,
+                emoji: this.client.playerEmojis.get("prev"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter) => {
@@ -362,7 +361,7 @@ export class PlayerMessage {
 
             new CustomButtonBuilder({
                 custom_id: "resume/pause",
-                emoji: PLAYER_EMOJIS.playpause,
+                emoji: this.client.playerEmojis.get("playpause"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -385,7 +384,7 @@ export class PlayerMessage {
             ),
             new CustomButtonBuilder({
                 custom_id: "next",
-                emoji: PLAYER_EMOJIS.next,
+                emoji: this.client.playerEmojis.get("next"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -419,7 +418,7 @@ export class PlayerMessage {
             ),
             new CustomButtonBuilder({
                 custom_id: "favorite",
-                emoji: PLAYER_EMOJIS.favorite,
+                emoji: this.client.playerEmojis.get("favorite"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter) => {
@@ -469,7 +468,7 @@ export class PlayerMessage {
             ),
             new CustomButtonBuilder({
                 custom_id: "loop",
-                emoji: PLAYER_EMOJIS.loop,
+                emoji: this.client.playerEmojis.get("loop"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -483,7 +482,7 @@ export class PlayerMessage {
             ),
             new CustomButtonBuilder({
                 custom_id: "b10s",
-                emoji: PLAYER_EMOJIS.back10,
+                emoji: this.client.playerEmojis.get("back10"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -503,7 +502,7 @@ export class PlayerMessage {
                 }),
             new CustomButtonBuilder({
                 custom_id: "stop",
-                emoji: PLAYER_EMOJIS.stop,
+                emoji: this.client.playerEmojis.get("stop"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -526,7 +525,7 @@ export class PlayerMessage {
             ),
             new CustomButtonBuilder({
                 custom_id: "f15s",
-                emoji: PLAYER_EMOJIS.fwd15,
+                emoji: this.client.playerEmojis.get("fwd15"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {
@@ -546,7 +545,7 @@ export class PlayerMessage {
                 }),
             new CustomButtonBuilder({
                 custom_id: "shuffle",
-                emoji: PLAYER_EMOJIS.shuffle,
+                emoji: this.client.playerEmojis.get("shuffle"),
                 style: ButtonStyle.Secondary
             },
                 async (client, inter, col) => {

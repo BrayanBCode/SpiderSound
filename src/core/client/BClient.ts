@@ -5,6 +5,7 @@ import logger from "./logger.js";
 import { loadDiscordEvents } from "../handler/Events/discordEventHandler.js";
 import { loadMoonlinkEvents } from "../handler/Events/moonlinkEventHandler.js";
 import { SlashCommand } from "../classes/SlashCommand.js";
+import { PlayerEmojis } from "../buttons/emojis.js";
 import { PlayerMessage } from "../buttons/playerMessage.js";
 import { BotDatabase } from "../db/database.js";
 
@@ -17,6 +18,7 @@ const MOONLINK_RECOVERY_DEBUG = /recover|restart|reconnect|connection lost|resum
 export class BClient extends Client {
     music: Manager;
     playerMessage: PlayerMessage;
+    playerEmojis = new PlayerEmojis();
     /** Favoritos y playlists por usuario (data/bot.db) */
     db = new BotDatabase();
 

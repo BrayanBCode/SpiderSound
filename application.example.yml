@@ -2,9 +2,9 @@
 lavalink:
     plugins:
         - dependency: 'com.github.topi314.lavasrc:lavasrc-plugin:4.8.3'
-        # Versión elegida al arrancar según YOUTUBE_PLUGIN_CHANNEL del .env (ver lavalink-entrypoint.sh).
+        # Versión elegida al arrancar según lavalink.youtubePluginChannel de config/config.yml (ver lavalink-entrypoint.sh).
         # Lo que va después de ":" es el valor fijo que se usa si el canal no está definido o falla la consulta.
-        - dependency: 'dev.lavalink.youtube:youtube-plugin:${YOUTUBE_PLUGIN_VERSION:2be8e542d3f6f178e048dca565892684c2e40177}'
+        - dependency: 'dev.lavalink.youtube:youtube-plugin:${YOUTUBE_PLUGIN_VERSION:aec0f81f607d3a1a74065255d8b2e5557854cbe0}'
           snapshot: ${YOUTUBE_PLUGIN_SNAPSHOT:true}
 
     server:

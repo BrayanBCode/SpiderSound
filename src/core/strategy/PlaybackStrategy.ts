@@ -7,6 +7,7 @@ import { Player, SearchResult, Track } from "moonlink.js";
 import { EmptyEmbed, deleteAfterTimer } from "../../utils/messages.js";
 import { formatMS_HHMMSS, titleCleaner } from "../../utils/tools.js";
 import { getRequesterInfo } from "../music/player.js";
+import { withoutYouTubeList } from "../music/youtube.js";
 import { discordRelative, startsInMs, totalDuration } from "../music/timing.js";
 import { textsFor, type Texts } from "../../i18n/index.js";
 
@@ -69,6 +70,9 @@ export abstract class PlaybackStrategy {
     /** Dónde quedan las canciones; cambia el encabezado del aviso */
     protected addMode: AddMode = "queue";
 
+    /** Si de un link de video con lista se carga solo el video, salvo que se pida la opción `playlist` */
+    protected stripsYouTubeList = false;
+
     async execute(client: BClient, inter: ChatInputCommandInteraction<"cached">) {
         const GuildID = inter.guildId;
         if (!GuildID) return;
@@ -79,7 +83,8 @@ export abstract class PlaybackStrategy {
         if (!checkUserVC(inter)) return;
 
         const src = "ytsearch";
-        const query = (inter.options as CommandInteractionOptionResolver).getString("search", true);
+        const input = (inter.options as CommandInteractionOptionResolver).getString("search", true);
+        const query = this.stripsYouTubeList && !inter.options.getBoolean("playlist") ? withoutYouTubeList(input) : input;
 
         if (query == queryErrors.NO_RESULTS) return warnNothingFound(inter);
         if (query == queryErrors.JOIN_VC) return warnJoinToVCBut(inter);
@@ -91,7 +96,7 @@ export abstract class PlaybackStrategy {
         // La búsqueda (YouTube + cipher) y la conexión pueden superar los 3 s que da Discord
         await inter.deferReply();
         const t = await textsFor(client, GuildID);
-        logger.info(`[${inter.commandName}] ${inter.user.username} pidió "${query}" en ${inter.guild.name}`);
+        logger.info(`[${inter.commandName}] ${inter.user.username} pidió "${input}" en ${inter.guild.name}${query !== input ? ` (se ignoró la lista del link, se carga "${query}")` : ""}`);
 
         try {
             let results: SearchResult | undefined = await client.music.search({ query, source: src, requester: inter.user });
@@ -167,7 +172,8 @@ export abstract class PlaybackStrategy {
             return inter.respond([{ name: t.play.suggest.spotify(spotifyType), value: focusedQuery }]);
         }
 
-        const res: SearchResult | undefined = await client.music.search({ query: focusedQuery, requester: inter.user });
+        const query = this.stripsYouTubeList && !inter.options.getBoolean("playlist") ? withoutYouTubeList(focusedQuery) : focusedQuery;
+        const res: SearchResult | undefined = await client.music.search({ query, requester: inter.user });
 
         if (!res?.tracks?.length) {
             return inter.respond([{ name: t.play.noResults.slice(0, 100), value: queryErrors.NO_RESULTS }]);
@@ -180,6 +186,13 @@ export abstract class PlaybackStrategy {
                 name: t.play.suggest.playlist(res.tracks.length, res.playlistInfo?.name ?? t.play.suggest.unknownPlaylist).slice(0, 100),
                 value: focusedQuery
             }]);
+        }
+
+        // El value es el link escrito y no track.uri: `playlist` se puede activar después de elegir la sugerencia
+        if (query !== focusedQuery) {
+            if (focusedQuery.length > AUTOCOMPLETE_VALUE_MAX) return inter.respond([]);
+            const [track] = res.tracks;
+            return inter.respond([{ name: `${formatMS_HHMMSS(track.duration)} ${track.title}`.slice(0, 100), value: focusedQuery }]);
         }
 
         const options = res.tracks

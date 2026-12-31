@@ -7,6 +7,7 @@ import logger from "../../../core/client/logger.js";
 
 class PlayNext extends PlaybackStrategy {
     protected override addMode = "next" as const
+    protected override stripsYouTubeList = true
 
     override async addTracks(player: Player, tracks: Track | Track[]): Promise<void> {
         // insert pasa por la API de la cola (eventos y estado) en vez de tocar el array directo
@@ -44,4 +45,8 @@ export default new SlashCommand()
             .setDescription(en.commands.search).setDescriptionLocalizations(esLocales(es.commands.search))
             .setAutocomplete(true)
             .setRequired(true))
+    .addBooleanOption(
+        o => o
+            .setName("playlist").setNameLocalizations(esLocales(es.names.load_playlist))
+            .setDescription(en.commands.loadPlaylist).setDescriptionLocalizations(esLocales(es.commands.loadPlaylist)))
 

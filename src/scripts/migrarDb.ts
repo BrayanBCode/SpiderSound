@@ -42,7 +42,7 @@ for (const file of files) {
 
         for (const t of await src`SELECT uri, title, author, duration, artwork_url FROM playlist_tracks WHERE playlist_id = ${pl.id} ORDER BY position`) {
             totals.tracks++;
-            if (await db.addToPlaylist(dest.id, { uri: t.uri, title: t.title, author: t.author, duration: t.duration, artworkUrl: t.artwork_url })) totals.newTracks++;
+            if (await db.addToPlaylist(pl.user_id, dest.id, { uri: t.uri, title: t.title, author: t.author, duration: t.duration, artworkUrl: t.artwork_url })) totals.newTracks++;
         }
     }
 

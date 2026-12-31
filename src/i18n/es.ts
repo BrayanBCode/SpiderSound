@@ -249,7 +249,7 @@ const es = {
      */
     names: {
         favorites: "favoritos", add: "agregar", view: "ver", create: "crear", rename: "renombrar", delete: "borrar",
-        search: "busqueda", amount: "cantidad", shuffle: "mezclar", name: "nombre", new_name: "nuevo_nombre",
+        search: "busqueda", load_playlist: "cargar-playlist", amount: "cantidad", shuffle: "mezclar", name: "nombre", new_name: "nuevo_nombre",
         mode: "modo", level: "nivel", default: "predeterminado", from: "desde", to: "hasta",
         position: "posicion", seconds: "segundos", language: "idioma",
     } as Record<string, string>,
@@ -257,6 +257,7 @@ const es = {
     /** Descripciones de los comandos y sus opciones (las ve Discord al registrarlos) */
     commands: {
         search: "Escribe el nombre de la canción, artista o pega un enlace directo.",
+        loadPlaylist: "Si el link de YouTube trae una lista o radio, cargarla entera (por defecto, solo el video).",
         play: "Reproduce o agrega a la cola una canción, álbum o playlist (búsqueda o enlace de YouTube o Spotify).",
         playnext: "Agrega una canción para que suene justo después de la actual.",
         forceplay: "Reproduce una canción ya, cortando la que suena (la cola sigue igual).",

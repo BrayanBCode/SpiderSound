@@ -62,7 +62,7 @@ async function add(client: BClient, inter: Inter) {
     if (!resolved.playlistName) {
         const [track] = resolved.tracks
         const title = titleCleaner(track.title, track.author)
-        if (!await client.db.addToPlaylist(playlist.id, track)) return editReplyEmbed(inter, t.playlist.alreadyIn(title, playlist.name), "Yellow")
+        if (!await client.db.addToPlaylist(inter.user.id, playlist.id, track)) return editReplyEmbed(inter, t.playlist.alreadyIn(title, playlist.name), "Yellow")
 
         logger.info(`[Playlist] ${inter.user.username} agregó "${track.title}" (${track.uri}) a "${playlist.name}" en ${inter.guild.name}`)
         return editReplyEmbed(inter, t.playlist.addedTrack(title, playlist.name, playlist.trackCount + 1), "Green")
@@ -72,7 +72,7 @@ async function add(client: BClient, inter: Inter) {
     let added = 0, repeated = 0, free = MAX_TRACKS - playlist.trackCount
     for (const track of resolved.tracks) {
         if (added >= free) break
-        if (await client.db.addToPlaylist(playlist.id, track)) added++
+        if (await client.db.addToPlaylist(inter.user.id, playlist.id, track)) added++
         else repeated++
     }
     const leftOut = resolved.tracks.length - added - repeated
@@ -96,7 +96,7 @@ async function play(client: BClient, inter: Inter) {
     const playlist = await findPlaylist(client, inter, t)
     if (!playlist) return
 
-    const saved = await client.db.getPlaylistTracks(playlist.id)
+    const saved = await client.db.getPlaylistTracks(inter.user.id, playlist.id)
     if (!saved.length) return replyEphemeral(inter, t.playlist.empty(playlist.name), "Yellow")
 
     const mix = inter.options.getBoolean("shuffle") ?? false
@@ -141,7 +141,7 @@ async function view(client: BClient, inter: Inter) {
     if (!playlist) return
 
     // Posición: identifica la canción aunque la lista cambie desde otra ventana
-    const load = async () => (await client.db.getPlaylistTracks(playlist.id)).map(track => ({ ...track, key: String(track.position) }))
+    const load = async () => (await client.db.getPlaylistTracks(inter.user.id, playlist.id)).map(track => ({ ...track, key: String(track.position) }))
     if (!(await load()).length) return replyEphemeral(inter, t.playlist.empty(playlist.name), "Yellow")
 
     return showSavedList(inter, t, {
@@ -150,7 +150,7 @@ async function view(client: BClient, inter: Inter) {
         hint: t.playlist.hint,
         load,
         remove: async item => {
-            if (await client.db.removeFromPlaylist(playlist.id, Number(item.key)))
+            if (await client.db.removeFromPlaylist(inter.user.id, playlist.id, Number(item.key)))
                 logger.info(`[Playlist] ${inter.user.username} quitó "${item.title}" (${item.uri}) de "${playlist.name}"`)
         },
     })

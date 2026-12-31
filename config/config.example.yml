@@ -24,5 +24,6 @@ lavalink:
   secure: false
   # Versión del plugin de YouTube, resuelta al arrancar desde maven.lavalink.dev:
   # "release" = última release estable, "dev" = último snapshot (rama de desarrollo).
-  # Vacío = la versión fija de application.yml.
-  youtubePluginChannel: dev
+  # Vacío = la versión fija de application.yml. Recomendado por ahora (2026-12-31): las últimas de los dos canales
+  # reinician muchas canciones al minuto (https://github.com/lavalink-devs/youtube-source/issues/265).
+  youtubePluginChannel: ""

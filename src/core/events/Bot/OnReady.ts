@@ -22,6 +22,8 @@ export default class Ready extends DEvent<'clientReady'> {
         // Desde acá los warn y error también llegan a #notificaciones-bot
         logger.add(new DiscordTransport());
         await updatePresence(client);
+        // Antes de Lavalink: al reanudar la música ya se manda el mensaje del reproductor
+        await BClient.playerEmojis.load(client.application.emojis);
         BClient.music.init(config.discord.clientId);
 
         // Se espera: los comandos se cargan acá y el aviso de abajo los cuenta

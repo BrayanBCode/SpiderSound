@@ -4,14 +4,14 @@
 > Ramas: cada cambio sale de `Development` en una rama `categoria/implementacion` y vuelve por PR a `Development`. Antes de abrir el PR se trae lo último de `Development` a la rama (`git merge origin/Development`) y los conflictos se resuelven en la rama, así el merge a `Development` queda limpio. Cada release es un PR de `Development` a `main` (desde 2026-11-17).
 > Antes de sumar algo que no esté acá, anotarlo en [Ideas sueltas](#ideas-sueltas-no-planificadas) en vez de empezarlo.
 
-Última actualización: 2026-12-08
+Última actualización: 2026-12-31
 
 ---
 
 ## Estado actual
 
 - **Bot público en producción 24/7** desde el 2026-11-29, en el hosting de [Absolute Corp](https://itsabsolutecorp.com), que nos patrocina, con SQLite (`data/bot.db`, sin `DATABASE_URL`). Está verificado y en 6 servidores. Desde la PC de desarrollo no hay acceso a ese servidor ni a sus logs: ante un error en producción, pedirle los logs al socio.
-- Por eso las prioridades se reordenaron (2026-11-29): primero lo que se puede hacer y probar desde acá, que es el código que cualquiera hospeda (autohosting, calidad, migración), y lo que depende del servidor de producción queda atado al autodeploy.
+- Por eso las prioridades se reordenaron (2026-11-29): primero lo que se puede hacer y probar desde acá, que es el código que cualquiera hospeda (autohosting, calidad), y lo que depende del servidor de producción queda atado al autodeploy.
 - Stack en Docker: **Bun** + **Lavalink 4.2** + plugin de YouTube (versión elegida al arrancar: release o snapshot) + **yt-cipher** + **spotify-tokener** + **moonlink.js 5.2** (con parche).
 - YouTube ✅ · Spotify ✅: canciones, álbumes, playlists públicas y artistas (top 10), con la API del reproductor web y el token anónimo de **spotify-tokener**. Las playlists privadas o armadas para una cuenta (Daily Mix) no cargan; de cada playlist se cargan las primeras **100**.
 - Última release: [v3.8.1](https://github.com/BrayanBCode/SpiderSound/releases/tag/v3.8.1) (2026-12-14): los botones del reproductor vuelven a aparecer en cualquier bot (emojis comunes, arreglo temporal). Antes: v3.8.0 (2026-12-09): varios servidores del dev (`devGuildId` en lista) y `devIds` para que socios y colaboradores usen `/dev`. Antes: v3.7.0 (2026-12-08): los logs de warn y error llegan a `#notificaciones-bot` y el comando `/dev` (`logs` y `estado`, solo en el servidor del dev). Antes: v3.6.2 (2026-12-08): `#notificaciones-bot` conserva los permisos agregados a mano, tope a los logs de Docker y log `[Config]` más claro. Antes: v3.6.1 (2026-12-07): Absolute Corp como patrocinador en los README y los links a la web en su dominio nuevo (`spidersound.itsabsolutecorp.com`). Antes: v3.6.0 (2026-11-26): bot en inglés y español según el servidor (`/language`), textos en `src/i18n/` y configuración no secreta en `config/config.yml`. Las anteriores están en [Releases](https://github.com/BrayanBCode/SpiderSound/releases).
@@ -72,14 +72,11 @@ Para probar en local, usar un **bot de pruebas** con su propio token. Prender el
 
 ---
 
-## 4. Migrar de moonlink a `lavalink-client` (v4.0.0)
+## 4. ~~Migrar de moonlink a `lavalink-client`~~ (cancelada)
 
-moonlink.js dejó de recibir soporte (la última versión, 5.2.0, es de febrero de 2026). No urge: el audio y la voz los maneja Lavalink, y moonlink solo reenvía los eventos de voz de Discord y habla con la API v4 de Lavalink, que es estable (el compose usa `lavalink:4`, así que una v5 no llega sola). Subió de "más adelante" a etapa porque se puede probar entera en local con el bot de pruebas (2026-11-29). Adelantarla si Lavalink anuncia v5 o deja de arreglar v4, si Discord cambia cómo se conectan los bots a voz, o si hace falta otro parche más para moonlink.
+Cancelada el 2026-12-31: moonlink.js volvió a recibir soporte, así que el bot se queda con moonlink. Su rama `dev` tiene cambios hasta el 2026-11-08 (va por 5.3.0-dev.2), aunque en npm la última versión sigue siendo la 5.2.0. El parche se mantiene hasta que salga una versión nueva; ahí seguir los pasos de [`docs/PARCHES.md`](PARCHES.md).
 
-- [ ] Antes de empezar, revisar el changelog de `lavalink-client` y comparar sus funciones con lo que usamos de moonlink (22 archivos en `src/`). Reemplazo elegido: `lavalink-client` (activo, TypeScript, Lavalink v4 con plugins; trae cola, autoplay y reanudar sesión). `shoukaku` quedó descartado: es más bajo nivel y tampoco se actualiza desde febrero.
-- [ ] Primero conexión, `/play`, cola y eventos.
-- [ ] Después `/loop`, `/shuffle`, volumen, reanudar y el mensaje del reproductor.
-- [ ] Al final, borrar el parche de moonlink y [`docs/PARCHES.md`](PARCHES.md). Sale como v4.0.0.
+Retomarla solo si moonlink vuelve a quedar sin soporte y algo se rompe (Lavalink v5 o un cambio de Discord en la voz). El reemplazo elegido era `lavalink-client`.
 
 ---
 
